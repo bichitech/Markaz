@@ -21,6 +21,12 @@ import {
   STAFF_USERNAME_DIRECTORY,
   type UserProfile,
 } from '../types/school';
+import {
+  PUBLIC_NAV_ITEMS,
+  PublicNavbar,
+  PublicPageContent,
+  type PublicPageTab,
+} from './PublicPagesView';
 
 interface LoginViewProps {
   pendingProfile?: UserProfile | null;
@@ -139,6 +145,12 @@ function parseSlugFromHash(): OfficerPortalSlug | null {
   return OFFICER_PORTALS.some((p) => p.slug === slug) ? slug : null;
 }
 
+function parseTabFromHash(): PublicPageTab {
+  const hash = window.location.hash.replace(/^#\/?/, '').trim().toLowerCase();
+  const found = PUBLIC_NAV_ITEMS.find((item) => item.id === hash);
+  return found ? found.id : 'home';
+}
+
 function getPortalShareUrl(slug: OfficerPortalSlug): string {
   return `${window.location.origin}${window.location.pathname}#/login/${slug}`;
 }
@@ -152,6 +164,9 @@ export function LoginView({
 }: LoginViewProps) {
   const [activeSlug, setActiveSlug] = useState<OfficerPortalSlug | null>(() =>
     typeof window !== 'undefined' ? parseSlugFromHash() : null
+  );
+  const [activeTab, setActiveTab] = useState<PublicPageTab>(() =>
+    typeof window !== 'undefined' ? parseTabFromHash() : 'home'
   );
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -171,6 +186,9 @@ export function LoginView({
     const onHashChange = () => {
       const parsed = parseSlugFromHash();
       setActiveSlug(parsed);
+      if (!parsed) {
+        setActiveTab(parseTabFromHash());
+      }
       setError(null);
       setPassword('');
     };
@@ -208,15 +226,29 @@ export function LoginView({
   function openPortal(slug: OfficerPortalSlug) {
     window.location.hash = `/login/${slug}`;
     setActiveSlug(slug);
+    setActiveTab('home');
     setError(null);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
   function backToHub() {
-    window.location.hash = '/login';
+    window.location.hash = currentProfile ? '/login' : '';
     setActiveSlug(null);
+    setActiveTab('home');
     setError(null);
     setPassword('');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function selectPublicTab(tab: PublicPageTab) {
+    setActiveSlug(null);
+    setActiveTab(tab);
+    setError(null);
+    if (tab === 'home') {
+      window.location.hash = currentProfile ? '/login' : '';
+    } else {
+      window.location.hash = `/${tab}`;
+    }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
@@ -353,10 +385,12 @@ export function LoginView({
     const isCopied = copiedSlug === selectedPortal.slug;
 
     return (
-      <div className="min-h-screen bg-[#F4F7FB] flex items-center justify-center p-3 sm:p-8">
-        <div className="w-full max-w-4xl bg-white border border-[#DCE5F0] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          {/* Left Officer Identity Panel */}
-          <div className={`lg:col-span-5 ${selectedPortal.headerBg} text-white p-6 sm:p-8 flex flex-col justify-between`}>
+      <div className="min-h-screen bg-[#F4F7FB] flex flex-col">
+        <PublicNavbar activeTab="home" onSelectTab={selectPublicTab} />
+        <div className="flex-1 flex items-center justify-center p-3 sm:p-8">
+          <div className="w-full max-w-4xl bg-white border border-[#DCE5F0] rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            {/* Left Officer Identity Panel */}
+            <div className={`lg:col-span-5 ${selectedPortal.headerBg} text-white p-6 sm:p-8 flex flex-col justify-between`}>
             <div>
               <button
                 type="button"
@@ -535,13 +569,31 @@ export function LoginView({
             </div>
           </div>
         </div>
+        </div>
       </div>
     );
   }
 
-  // Officer Portal Directory Hub (Select any of the 5 dedicated login pages)
+  // Public School Information Pages (About, Staff, News, Donation, Contact)
+  if (activeTab !== 'home') {
+    return (
+      <div className="min-h-screen bg-[#F4F7FB] flex flex-col">
+        <PublicNavbar activeTab={activeTab} onSelectTab={selectPublicTab} />
+        <main className="flex-1">
+          <PublicPageContent
+            tab={activeTab}
+            onGoHome={() => selectPublicTab('home')}
+            onOpenOfficerLogin={openPortal}
+          />
+        </main>
+      </div>
+    );
+  }
+
+  // Officer Portal Directory Hub (Front Page / Home)
   return (
     <div className="min-h-screen bg-[#F4F7FB] flex flex-col">
+      <PublicNavbar activeTab="home" onSelectTab={selectPublicTab} />
       {/* Compact Institutional Hero Header */}
       <div className="relative bg-[#0B2545] text-white overflow-hidden">
         {!bannerError && (

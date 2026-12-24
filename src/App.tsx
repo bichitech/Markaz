@@ -73,7 +73,8 @@ function SchoolApp() {
   const [sessionUnlocked, setSessionUnlocked] = useState(false);
   const explicitLoginRef = useRef(false);
   const [showLoginPortal, setShowLoginPortal] = useState(() =>
-    typeof window !== 'undefined' && /^#\/?login(\/|$)/i.test(window.location.hash)
+    typeof window !== 'undefined' &&
+    /^#\/?(login(\/|$)|home$|about$|staff$|news$|donation$|contact$)/i.test(window.location.hash)
   );
 
   const [settings, setSettings] = useState<SchoolSettings>({
@@ -119,7 +120,9 @@ function SchoolApp() {
 
   useEffect(() => {
     const syncLoginHash = () => {
-      setShowLoginPortal(/^#\/?login(\/|$)/i.test(window.location.hash));
+      setShowLoginPortal(
+        /^#\/?(login(\/|$)|home$|about$|staff$|news$|donation$|contact$)/i.test(window.location.hash)
+      );
     };
     window.addEventListener('hashchange', syncLoginHash);
     return () => window.removeEventListener('hashchange', syncLoginHash);
