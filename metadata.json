@@ -1,0 +1,6 @@
+{
+  "name": "Markaz Uthman Bin Affan Al-Islami — School Management System",
+  "description": "School Management System Dashboard for مركز عثمان بن عفان الإسلامي (ER 9 Makama Road, Unguwar Kanawa, Kaduna) covering Western Education, Hadda (Friday–Sunday), and Hadda (Saturday–Wednesday) sections, bursar accounts, duplicate-proof fee receipts, and financial reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

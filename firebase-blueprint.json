@@ -1,0 +1,219 @@
+{
+  "entities": {
+    "SchoolSettings": {
+      "title": "SchoolSettings",
+      "description": "Central configuration for Markaz Uthman Bin Affan Al-Islami term fees and academic session.",
+      "type": "object",
+      "properties": {
+        "schoolNameAr": { "type": "string", "maxLength": 120 },
+        "schoolNameEn": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 200 },
+        "academicYear": { "type": "string", "maxLength": 20, "pattern": "^[0-9]{4}/[0-9]{4}$" },
+        "currentTerm": { "type": "string", "enum": ["First Term", "Second Term", "Third Term"] },
+        "westernFee": { "type": "number" },
+        "haddaFriSunFee": { "type": "number" },
+        "haddaSatWedFee": { "type": "number" },
+        "seeded": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedByUid": { "type": "string", "maxLength": 128 }
+      },
+      "required": [
+        "schoolNameAr",
+        "schoolNameEn",
+        "address",
+        "academicYear",
+        "currentTerm",
+        "westernFee",
+        "haddaFriSunFee",
+        "haddaSatWedFee",
+        "seeded",
+        "updatedAt",
+        "updatedByUid"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user identity and administrator-assigned role and section access.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "username": { "type": "string", "maxLength": 60 },
+        "role": { "type": "string", "enum": ["admin", "secretary", "bursar", "pending"] },
+        "assignedSection": { "type": "string", "enum": ["all", "western", "hadda_fri_sun", "hadda_sat_wed", "none"] },
+        "status": { "type": "string", "enum": ["active", "suspended", "pending"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "username", "role", "assignedSection", "status", "createdAt", "updatedAt"]
+    },
+    "BursarAccount": {
+      "title": "BursarAccount",
+      "description": "Section bursar account directory managed by the main administrator.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "maxLength": 120 },
+        "username": { "type": "string", "maxLength": 60 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "section": { "type": "string", "enum": ["western", "hadda_fri_sun", "hadda_sat_wed"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "linkedUid": { "type": "string", "maxLength": 128 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "username", "email", "phone", "section", "status", "linkedUid", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Registered student record with automatic fee balance and payment status.",
+      "type": "object",
+      "properties": {
+        "regNumber": { "type": "string", "maxLength": 40, "pattern": "^[A-Z0-9\\-]+$" },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "gender": { "type": "string", "enum": ["male", "female"] },
+        "section": { "type": "string", "enum": ["western", "hadda_fri_sun", "hadda_sat_wed"] },
+        "classLevel": { "type": "string", "maxLength": 60 },
+        "guardianName": { "type": "string", "maxLength": 120 },
+        "guardianPhone": { "type": "string", "maxLength": 30 },
+        "termFee": { "type": "number" },
+        "totalPaid": { "type": "number" },
+        "balance": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["paid", "partial", "unpaid"] },
+        "academicYear": { "type": "string", "maxLength": 20 },
+        "currentTerm": { "type": "string", "enum": ["First Term", "Second Term", "Third Term"] },
+        "lastPaymentDate": { "type": "string", "maxLength": 20 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "regNumber",
+        "fullName",
+        "gender",
+        "section",
+        "classLevel",
+        "guardianName",
+        "guardianPhone",
+        "termFee",
+        "totalPaid",
+        "balance",
+        "paymentStatus",
+        "academicYear",
+        "currentTerm",
+        "lastPaymentDate",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Official school fee payment record linked to a student and unique receipt lock.",
+      "type": "object",
+      "properties": {
+        "receiptNumber": { "type": "string", "maxLength": 50 },
+        "receiptKey": { "type": "string", "maxLength": 50, "pattern": "^[A-Z0-9\\-_]+$" },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentRegNumber": { "type": "string", "maxLength": 40 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "section": { "type": "string", "enum": ["western", "hadda_fri_sun", "hadda_sat_wed"] },
+        "amount": { "type": "number" },
+        "paymentDate": { "type": "string", "maxLength": 20, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "paymentMethod": { "type": "string", "enum": ["cash", "bank_transfer", "pos", "cheque"] },
+        "term": { "type": "string", "enum": ["First Term", "Second Term", "Third Term"] },
+        "academicYear": { "type": "string", "maxLength": 20 },
+        "payerName": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "recordedByUid": { "type": "string", "maxLength": 128 },
+        "recordedByName": { "type": "string", "maxLength": 120 },
+        "recordedByEmail": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "receiptNumber",
+        "receiptKey",
+        "studentId",
+        "studentRegNumber",
+        "studentName",
+        "section",
+        "amount",
+        "paymentDate",
+        "paymentMethod",
+        "term",
+        "academicYear",
+        "payerName",
+        "notes",
+        "recordedByUid",
+        "recordedByName",
+        "recordedByEmail",
+        "createdAt"
+      ]
+    },
+    "ReceiptLock": {
+      "title": "ReceiptLock",
+      "description": "Uniqueness index enforcing no duplicate official receipt numbers across the school.",
+      "type": "object",
+      "properties": {
+        "receiptNumber": { "type": "string", "maxLength": 50 },
+        "paymentId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "section": { "type": "string", "enum": ["western", "hadda_fri_sun", "hadda_sat_wed"] },
+        "amount": { "type": "number" },
+        "recordedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "receiptNumber",
+        "paymentId",
+        "studentId",
+        "section",
+        "amount",
+        "recordedByUid",
+        "createdAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Explicit administrator privilege document keyed by UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SchoolSettings" },
+      "description": "Central school configuration document (/settings/school)."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Administrator privilege markers."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles containing role and assignedSection managed by Admin."
+    },
+    "/bursars/{bursarId}": {
+      "schema": { "$ref": "#/entities/BursarAccount" },
+      "description": "Section bursar staff directory managed by Admin."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Registered students across Western, Hadda Fri-Sun, and Hadda Sat-Wed."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Immutable official fee payment ledger."
+    },
+    "/receipts/{receiptKey}": {
+      "schema": { "$ref": "#/entities/ReceiptLock" },
+      "description": "Atomic duplicate-receipt prevention index keyed by normalized receipt number."
+    }
+  }
+}
